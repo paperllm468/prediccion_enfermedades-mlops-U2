@@ -1,6 +1,6 @@
 # Proceso de Machine Learning: qué se hizo en cada etapa
 
-Este documento cuenta, etapa por etapa, **qué hace el código**, **por qué se tomó cada decisión** y **qué produce**. Cada etapa corresponde a un archivo de `src/` o `servicio/` y a una fase del pipeline de MLOps de la Parte 1.
+Este documento cuenta, etapa por etapa, **qué hace el código**, **por qué se tomó cada decisión** y **qué produce**. Cada etapa corresponde a un archivo de `src/` o `servicio/` y a una etapa del pipeline de MLOps propuesto en [`docs/PIPELINE_MLOPS.md`](docs/PIPELINE_MLOPS.md).
 
 ```
  DATOS                      MODELO                                   PRODUCCIÓN
@@ -23,7 +23,7 @@ Todas las rutas, parámetros e hiperparámetros generales están en un solo arch
 - **Variables del modelo:** `temperatura`, `dias_sintomas`, `intensidad_dolor`; objetivo: `diagnostico`.
 - **Rangos clínicos válidos:** se usan tanto en la limpieza como al validar la entrada del médico, así que la regla es la misma en entrenamiento y en producción.
 - **Umbral de calidad:** F1 macro ≥ 0.80.
-- **Casos de referencia:** 4 pacientes de ejemplo, uno por estado.
+- **Casos de referencia:** 5 pacientes de ejemplo, uno por estado.
 
 ---
 
@@ -157,7 +157,7 @@ Todas las rutas, parámetros e hiperparámetros generales están en un solo arch
 
 ---
 
-## Relación con los principios MLOps (Parte 1)
+## Relación con los principios MLOps (ver [`docs/PIPELINE_MLOPS.md`](docs/PIPELINE_MLOPS.md))
 
 | Principio | Dónde se aplica en el código |
 |---|---|
