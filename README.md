@@ -35,6 +35,34 @@ La rama `main` está **protegida**: solo recibe cambios por pull request.
 
 ---
 
+## Propuesta de pipeline de MLOps
+
+Este repositorio contiene la propuesta de pipeline de MLOps reestructurada (versión 2.0.0) y la solución de referencia que la implementa en parte. Los cambios respecto a la propuesta original de la semana 1 están en el [CHANGELOG](CHANGELOG.md).
+
+| Documento | Contenido |
+|---|---|
+| [`docs/PIPELINE_MLOPS.md`](docs/PIPELINE_MLOPS.md) | Propuesta completa: diagrama, 11 etapas con suposiciones y tecnologías justificadas, decisión local vs nube, riesgos y estado de implementación |
+| [`CHANGELOG.md`](CHANGELOG.md) | Cambios entre la propuesta original, la unidad 2 y la propuesta actual |
+| [`docs/historico/pipeline_semana1.md`](docs/historico/pipeline_semana1.md) | Propuesta original de la semana 1, para comparar |
+| [`PROCESO_ML.md`](PROCESO_ML.md) | Qué hace el código en cada etapa implementada |
+
+Diagrama general (cada etapa con su tecnología; el detalle está en el documento de la propuesta):
+
+```mermaid
+flowchart LR
+    E0["E0 Requisitos"] --> E1["E1 Ingesta"] --> E2["E2 Validación y limpieza"] --> E3["E3 EDA"] --> E4["E4 Modelado"] --> E5{"E5 Puertas de calidad"}
+    E5 -->|"No pasa"| E4
+    E5 -->|"Pasa"| E6["E6 Registro y versionado"] --> E7["E7 CI/CD GitHub Actions"] --> E8["E8 Despliegue Docker, ghcr.io"] --> M(("Médico"))
+    M -->|"Consulta"| E9["E9 Monitoreo"]
+    M -->|"Diagnóstico confirmado"| E10["E10 Re-entrenamiento"]
+    E9 -->|"Alerta"| E10
+    E10 -->|"Datos nuevos"| E1
+```
+
+**Qué está implementado y qué es propuesta.** El código de este repositorio implementa las etapas E1 a E9 con datos simulados (algunas de forma parcial). El detalle por etapa está en la [sección 9 de la propuesta](docs/PIPELINE_MLOPS.md#9-qué-está-implementado-y-qué-es-propuesta). Las estrategias para enfermedades huérfanas, MLflow, DVC, detección de drift y re-entrenamiento automático son propuesta.
+
+---
+
 ## 1. Finalidad
 
 Este proyecto implementa, de principio a fin, un modelo de Machine Learning que ayuda a un **médico** a estimar el estado de un paciente a partir de tres datos clínicos:
@@ -118,6 +146,11 @@ prediccion_enfermedades-mlops-U2/
 ├── docker-compose.yml                # Construir y correr con un solo comando
 ├── .dockerignore
 ├── README.md                         # Este archivo
+├── CHANGELOG.md                      # Cambios entre la propuesta original y la actual
+├── docs/
+│   ├── PIPELINE_MLOPS.md             # Propuesta de pipeline reestructurada (v2.0.0)
+│   └── historico/                    # Propuesta original de la semana 1 y su diagrama
+│   └── evidencias/                   # Capturas del despliegue en Cloud Run
 ├── PROCESO_ML.md                     # Explicación detallada de cada etapa
 └── PRUEBAS.md                        # Cómo verificar la solución y resultados esperados
 
@@ -467,3 +500,23 @@ docker pull ghcr.io/paperllm468/prediccion_enfermedades-mlops-u2:latest
 ```bash
 docker run -d -p 5000:5000 --name modelo-medico ghcr.io/paperllm468/prediccion_enfermedades-mlops-u2:latest
 ```
+
+---
+
+## 15. Despliegue en la nube (Cloud Run)
+
+Además de la ejecución local con Docker, el servicio se desplegó en Google Cloud Run con despliegue continuo desde GitHub: cada push a `main` activa Cloud Build, que ejecuta el mismo `Dockerfile` (entrena, valida y construye la imagen `servicio`) y publica una revisión nueva.
+
+| Parámetro | Valor |
+|---|---|
+| Servicio | `prediccion-enfermedades-mlops-u2` |
+| Región | `europe-west1` |
+| Origen | Repositorio de GitHub con Cloud Build, rama `main`, Dockerfile en `/Dockerfile` |
+| Puerto | 5000 |
+| Acceso | Público |
+
+![Predicción desde el formulario en Cloud Run](docs/evidencias/06_formulario_prediccion.png)
+
+![Reporte de predicciones en Cloud Run](docs/evidencias/07_reporte_predicciones.png)
+
+Limitaciones: el registro de predicciones se guarda en un archivo del contenedor, que en Cloud Run es temporal, por lo que el reporte puede reiniciarse cuando la instancia se apaga; y el acceso es público, por lo que no debe usarse con datos clínicos reales sin autenticación. El detalle de los pasos, las capturas completas y las mejoras propuestas están en la [sección 4.1 de la propuesta](docs/PIPELINE_MLOPS.md#41-evidencia-despliegue-en-google-cloud-run).
